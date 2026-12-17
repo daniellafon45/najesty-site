@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import SiteFooter from '../../../components/SiteFooter.astro';
+import PageEnd from '../../../components/PageEnd.astro';
+import PageHero from '../../../components/PageHero.astro';
+import '../../../styles/blog.css';
 import { getContent } from '../../../data';
 import {
   blogAudiences,
@@ -22,44 +24,47 @@ const meta = content.pages.blog;
   locale={locale}
   title={meta.title}
   description={meta.description}
-  forceLightHeader
   activePath="/en/blog"
 >
-  <main class="page-blog">
-    <header class="page-blog__hero container">
-      <p class="page-blog__eyebrow">{meta.eyebrow}</p>
-      <h1>{meta.h1}</h1>
-      <p class="page-blog__lead">{meta.lead}</p>
-    </header>
+  <main class="nj-page nj-page--photo blog-index">
+    <PageHero
+      title={meta.h1}
+      eyebrow={meta.eyebrow}
+      description={meta.lead}
+      image="/images/hero/hd/salle-a-manger.webp"
+      imagePosition="center 55%"
+    />
 
-    <section class="page-blog__grid container" aria-label={meta.listLabel}>
+    <section class="nj-shell nj-section blog-list" aria-label={meta.listLabel}>
       {
         posts.map((post) => (
-          <article class="page-blog__card">
-            <a class="page-blog__card-media" href={blogPostPath(locale, post.slug)}>
-              <img src={post.image} alt={post.imageAlt} width={800} height={560} loading="lazy" />
+          <article class="blog-card">
+            <a
+              class="blog-card__link"
+              href={blogPostPath(locale, post.slug)}
+              aria-labelledby={'blog-title-' + post.slug}
+            >
+              <div class="blog-card__media">
+                <img src={post.image} alt={post.imageAlt} width={800} height={600} loading="lazy" decoding="async" />
+              </div>
+              <div class="blog-card__body">
+                <p class="blog-meta">
+                  <span>{blogCategories[locale][post.category]}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{blogAudiences[locale][post.audience]}</span>
+                  <span aria-hidden="true">·</span>
+                  <time datetime={post.pubDate}>{formatBlogDate(post.pubDate, locale)}</time>
+                </p>
+                <h2 id={'blog-title-' + post.slug}>{post.title}</h2>
+                <p class="blog-card__description">{post.description}</p>
+                <span class="blog-card__read" aria-hidden="true">{meta.readMore}</span>
+              </div>
             </a>
-            <div class="page-blog__card-body">
-              <p class="page-blog__meta">
-                <span>{blogCategories[locale][post.category]}</span>
-                <span aria-hidden="true">·</span>
-                <span>{blogAudiences[locale][post.audience]}</span>
-                <span aria-hidden="true">·</span>
-                <time datetime={post.pubDate}>{formatBlogDate(post.pubDate, locale)}</time>
-              </p>
-              <h2>
-                <a href={blogPostPath(locale, post.slug)}>{post.title}</a>
-              </h2>
-              <p>{post.description}</p>
-              <a class="page-blog__read" href={blogPostPath(locale, post.slug)}>
-                {meta.readMore} →
-              </a>
-            </div>
           </article>
         ))
       }
     </section>
   </main>
 
-  <SiteFooter locale={locale} />
+  <PageEnd locale={locale} />
 </BaseLayout>

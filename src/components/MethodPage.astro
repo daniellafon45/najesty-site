@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from './PageHero.astro';
+import PageEnd from './PageEnd.astro';
+import { getContent, type Locale } from '../data';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isFrench = locale === 'fr';
+const { ctas, pages: { method } } = getContent(locale);
+const photo = '/images/hero/collection/salle-a-manger.webp';
+const copy = isFrench ? {
+  eyebrow: 'Notre méthode',
+  headline: 'Votre projet, du premier échange à la mise en place',
+  intro: 'Nous définissons les priorités avec vous, puis préparons les plans et les choix de mobilier dont vous avez besoin pour avancer. L’accompagnement peut se faire à distance ou sur place au Canada, selon le projet.',
+  formatsTitle: 'Deux façons de travailler ensemble',
+  remote: 'Vous validez à distance les plans, les ambiances et la liste d’achats. Vous disposez des éléments pour mettre en place le projet à votre rythme, au Canada, en Europe ou en Afrique.',
+  local: 'Selon le lieu et le projet, nous pouvons assurer l’installation ou le stylisme sur place au Canada. Ce format peut convenir pour la mise en valeur d’un bien ou la préparation d’une séance photo.',
+  stepsTitle: 'Du premier appel aux choix définitifs',
+  steps: [
+    { title: 'Faire le point ensemble', body: 'En 15 minutes, nous abordons la pièce, vos priorités et votre budget. Nous vous indiquons quel accompagnement peut convenir.' },
+    { title: 'Valider la conception', body: 'Nous vous présentons les plans et les choix de matières ou de mobilier. Vous les validez avant d’engager vos achats.' },
+    { title: 'Réaliser votre aménagement', body: 'Selon la formule choisie, vous suivez le plan à votre rythme ou nous intervenons sur place pour l’installation et le stylisme.' },
+  ],
+} : {
+  eyebrow: 'Our process',
+  headline: 'From the first conversation to the finished space',
+  intro: 'We agree on your priorities, then prepare the plans and furnishings you need to move forward. We work remotely or on site in Canada, depending on the project.',
+  formatsTitle: 'Two ways to work with us',
+  remote: 'Review your plans, mood boards and shopping list online. You can put the design into practice at your own pace in Canada, Europe or Africa.',
+  local: 'Depending on the location and project, we offer on-site installation or styling in Canada. This can include staging a property or preparing a space for photography.',
+  stepsTitle: 'From your first call to the final choices',
+  steps: [
+    { title: 'Tell us what you need', body: 'In 15 minutes, we discuss the room, your priorities and your budget. We’ll suggest a service that fits your project.' },
+    { title: 'Approve the design', body: 'We present your plans, materials and furnishings for approval before you start making purchases.' },
+    { title: 'Put the design into practice', body: 'Depending on the service you choose, follow the plan at your own pace or have us handle installation and styling on site.' },
+  ],
+};
+---
+
+<BaseLayout {locale} title={method.title} description={copy.intro} activePath={ctas.methodHref} ogImage={photo}>
+  <main class="nj-page nj-page--photo">
+    <PageHero title={copy.headline} eyebrow={copy.eyebrow} description={copy.intro} image={photo}
+      actions={[{ label: ctas.primary, href: ctas.primaryHref }]} />
+
+    <section class="nj-shell nj-section" aria-labelledby="method-formats">
+      <h2 class="nj-section-title" id="method-formats">{copy.formatsTitle}</h2>
+      <div class="method-grid">
+        <article>
+          <h3>{method.remoteTitle}</h3>
+          <p class="nj-copy">{copy.remote}</p>
+        </article>
+        <article>
+          <h3>{isFrench ? 'Installation sur place' : 'On-site installation'}</h3>
+          <p class="nj-copy">{copy.local}</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="method-steps nj-section" aria-labelledby="method-steps">
+      <div class="nj-shell">
+        <h2 class="nj-section-title" id="method-steps">{copy.stepsTitle}</h2>
+        <ol class="method-grid method-grid--steps">
+          {copy.steps.map(({ title, body }) => (
+            <li>
+              <h3>{title}</h3>
+              <p class="nj-copy">{body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  </main>
+  <PageEnd {locale} />
+</BaseLayout>
+
+<style>
+  .method-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem clamp(1.2rem, 3.5vw, 3rem);
+    padding: 0;
+    margin: clamp(1.5rem, 4vw, 3rem) 0 0;
+  }
+
+  .method-grid :is(article, li) {
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--nj-rule);
+  }
+
+  .method-grid h3 {
+    margin: 0;
+    font-size: clamp(1.2rem, 2.2vw, 1.7rem);
+    line-height: 1.25;
+  }
+
+  .method-grid p {
+    margin-top: .55rem;
+  }
+
+  .method-steps {
+    background: var(--nj-warm);
+  }
+
+  .method-grid--steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style-position: inside;
+  }
+
+  .method-grid--steps h3 {
+    display: inline;
+  }
+
+  .method-grid--steps li::marker {
+    font-weight: 800;
+  }
+
+  @media (max-width: 660px) {
+    .method-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

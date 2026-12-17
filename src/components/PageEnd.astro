@@ -1,0 +1,23 @@
+---
+import SiteFooter from './SiteFooter.astro';
+import { getContent, type Locale } from '../data';
+
+interface Props {
+  locale: Locale;
+  showCta?: boolean;
+}
+
+const { locale, showCta = true } = Astro.props;
+const { ctas } = getContent(locale);
+---
+
+{showCta && (
+  <section class="nj-page-end" aria-labelledby="nj-page-end-title">
+    <div class="nj-shell">
+      <h2 id="nj-page-end-title" class="nj-section-title">{ctas.bandTitle}</h2>
+      <p class="nj-copy">{ctas.bandBody}</p>
+      <a class="nj-button" href={ctas.primaryHref}>{ctas.primary}</a>
+    </div>
+  </section>
+)}
+<SiteFooter {locale} showMarquee={false} showForm={false} showSocial={false} darkOnly />

@@ -1,0 +1,32 @@
+---
+import { getProjectPhoto } from '../data/project-media';
+import type { Locale, WorkCategory } from '../data/types';
+
+type Project = WorkCategory['projects'][number] & { anchor?: string };
+
+interface Props {
+  locale: Locale;
+  workBase: string;
+  projects: Project[];
+}
+
+const { locale, workBase, projects } = Astro.props;
+---
+
+<ul class="nj-project-grid">
+  {
+    projects.map((project) => {
+      const photo = getProjectPhoto(locale, project);
+      return (
+        <li>
+          <a class="nj-project-card" href={`${workBase}/${project.id}`} id={project.anchor}>
+            <div class="nj-project-card__image">
+              <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
+            </div>
+            <h3>{project.name}</h3>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>

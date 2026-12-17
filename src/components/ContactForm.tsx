@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactElement } from 'react';
 
 type Props = {
   labels: {
     namePlaceholder: string;
     emailPlaceholder: string;
     phonePlaceholder: string;
+    messageLabel?: string;
     messagePlaceholder: string;
     submit: string;
     sending: string;
@@ -12,9 +13,10 @@ type Props = {
     error: string;
   };
   className?: string;
+  visibleLabels?: boolean;
 };
 
-export default function ContactForm({ labels, className = 'footer__form' }: Props) {
+export default function ContactForm({ labels, className = 'footer__form', visibleLabels = false }: Props) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'ok' | 'error'>('idle');
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -42,6 +44,11 @@ export default function ContactForm({ labels, className = 'footer__form' }: Prop
     }
   }
 
+  function field(label: string, control: ReactElement) {
+    if (!visibleLabels) return control;
+    return <label className="contact-form__field"><span>{label}</span>{control}</label>;
+  }
+
   return (
     <form className={className} onSubmit={onSubmit}>
       <input
@@ -52,40 +59,44 @@ export default function ContactForm({ labels, className = 'footer__form' }: Prop
         aria-hidden="true"
         className="hp-field"
       />
-      <input
+      {field(labels.namePlaceholder, <input
         name="name"
         type="text"
         required
         maxLength={120}
-        placeholder={labels.namePlaceholder}
+        aria-label={labels.namePlaceholder}
+        placeholder={visibleLabels ? undefined : labels.namePlaceholder}
         autoComplete="name"
-      />
-      <input
+      />)}
+      {field(labels.emailPlaceholder, <input
         name="email"
         type="email"
         required
         maxLength={254}
-        placeholder={labels.emailPlaceholder}
+        aria-label={labels.emailPlaceholder}
+        placeholder={visibleLabels ? undefined : labels.emailPlaceholder}
         autoComplete="email"
-      />
-      <input
+      />)}
+      {field(labels.phonePlaceholder, <input
         name="phone"
         type="tel"
         maxLength={40}
-        placeholder={labels.phonePlaceholder}
+        aria-label={labels.phonePlaceholder}
+        placeholder={visibleLabels ? undefined : labels.phonePlaceholder}
         autoComplete="tel"
-      />
-      <textarea
+      />)}
+      {field(labels.messageLabel ?? labels.messagePlaceholder, <textarea
         name="message"
         required
         maxLength={4000}
+        aria-label={labels.messageLabel ?? labels.messagePlaceholder}
         placeholder={labels.messagePlaceholder}
-      />
+      />)}
       <button type="submit" disabled={status === 'sending'}>
         {status === 'sending' ? labels.sending : labels.submit}
       </button>
-      {status === 'ok' && <p className="status">{labels.ok}</p>}
-      {status === 'error' && <p className="status">{labels.error}</p>}
+      {status === 'ok' && <p className="status" role="status">{labels.ok}</p>}
+      {status === 'error' && <p className="status" role="alert">{labels.error}</p>}
     </form>
   );
 }

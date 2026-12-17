@@ -6,6 +6,7 @@ export type HeroSlide = {
   caption: string;
   href: string;
   image?: string;
+  mobileImage?: string;
   video?: string;
 };
 

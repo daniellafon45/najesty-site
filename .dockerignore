@@ -1,0 +1,12 @@
+node_modules
+.next
+.open-next
+dist
+.git
+.wrangler
+.env*
+.dev.vars*
+.local
+data
+docs
+Documents

@@ -1,0 +1,168 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactRequestForm from './ContactRequestForm.astro';
+import Hero from './Hero';
+import OrganisationShowcase from './OrganisationShowcase.astro';
+import SiteFooter from './SiteFooter.astro';
+import '../styles/home.css';
+import { brand, getContent, type Locale } from '../data';
+import { home } from '../data/home';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isFrench = locale === 'fr';
+const content = getContent(locale);
+const copy = home[locale];
+const contactHref = '#parlons-de-votre-projet';
+const founderPhoto = '/images/founder/native/eliahna-01-reflet.png';
+const carouselPhotos = [
+  { id: 'salon-lumineux', fr: 'Salon ouvert sur la terrasse', en: 'Living room opening onto a terrace' },
+  { id: 'cuisine-claire', fr: 'Cuisine lumineuse', en: 'Bright kitchen' },
+  { id: 'salle-a-manger', fr: 'Salle à manger en lumière naturelle', en: 'Dining room in natural light' },
+  { id: 'chambre-boisee', fr: 'Chambre aux matières naturelles', en: 'Bedroom with natural materials' },
+  { id: 'salon-dore', fr: 'Salon aux tons chaleureux', en: 'Warm-toned living room' },
+  { id: 'etageres', fr: 'Étagères en bois et objets décoratifs', en: 'Wood shelving and decorative objects' },
+].map(({ id, fr, en }) => ({
+  id,
+  title: isFrench ? fr : en,
+  image: `/images/hero/collection/${id}.webp`,
+  mobileImage: `/images/hero/collection/${id}-mobile.webp`,
+}));
+
+const openingSlide = carouselPhotos[0];
+const heroSlides = [
+  ...carouselPhotos,
+  {
+    ...openingSlide,
+    id: 'najesty-film',
+    title: isFrench ? 'Le film Najesty' : 'The Najesty film',
+    video: '/videos/Najesty-Deco-Construction-16x9.mp4',
+  },
+];
+---
+
+<BaseLayout
+  {locale}
+  activePath={isFrench ? '/' : '/en/'}
+  ogImage={openingSlide.image}
+>
+  <main class="home-redesign">
+    <Hero client:load slides={heroSlides} copy={copy.hero} {locale} primaryHref={contactHref} secondaryHref="#atelier" />
+
+    <section id="vision" class="home-shell home-section home-consultation" aria-labelledby="home-consultation-title">
+      <div class="home-copy">
+        <p class="home-kicker">{copy.consultation.eyebrow}</p>
+        <h2 id="home-consultation-title">{copy.consultation.title}</h2>
+        <p>{copy.consultation.body}</p>
+        <a class="home-button" href={contactHref}>{copy.consultation.link}</a>
+      </div>
+      <div class="home-consultation__images">
+        <img
+          src="/images/hero/collection/cuisine-claire.webp"
+          alt={isFrench ? 'Cuisine lumineuse avec un îlot et des armoires en bois clair' : 'A bright kitchen with an island and light wood cabinets'}
+          width="2400"
+          height="1600"
+          loading="lazy"
+          decoding="async"
+        />
+        <img
+          src="/images/home/consultation-coin-repas.webp"
+          alt={isFrench ? 'Coin repas aux chaises en bois devant une grande fenêtre' : 'Dining nook with wooden chairs by a large window'}
+          width="1440"
+          height="1800"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </section>
+
+    <section id="atelier" class="home-services home-section" aria-labelledby="home-services-title">
+      <div class="home-shell">
+        <div class="home-copy home-copy--center">
+          <h2 id="home-services-title">{copy.services.heading}</h2>
+          <p>{copy.services.intro}</p>
+        </div>
+        <ul class="home-services__grid">
+          {copy.services.items.map((service) => (
+            <li>
+              <a class="home-services__card" href={service.href}>
+                <h3>{service.title}</h3>
+                <p>{service.body}</p>
+                <span class="home-link" aria-hidden="true">{isFrench ? 'En savoir plus' : 'Learn more'}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <div id="work" class="home-shell home-section home-work">
+      <div id="work-featured">
+        <OrganisationShowcase
+          {locale}
+          items={content.workItems}
+          workHref={content.ctas.secondaryHref}
+          eyebrow={copy.work.eyebrow}
+          title={copy.work.title}
+          intro={copy.work.body}
+        />
+      </div>
+      <a class="home-link" href={content.ctas.secondaryHref}>{copy.work.link}</a>
+    </div>
+
+    <section class="home-method" aria-labelledby="home-method-title">
+      <div class="home-method__banner">
+        <img src="/images/hero/hd/salle-a-manger.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+        <div class="home-shell home-copy home-copy--center">
+          <p class="home-kicker">{copy.method.eyebrow}</p>
+          <h2 id="home-method-title">{copy.method.title}</h2>
+          <p>{copy.method.body}</p>
+          <a class="home-button home-button--light" href={content.ctas.methodHref}>{copy.method.link}</a>
+        </div>
+      </div>
+      <ol class="home-shell home-method__steps">
+        {copy.method.steps.map((step) => (
+          <li>
+            <h3>{step.title}</h3>
+            <p>{step.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="home-shell home-section home-founder" aria-labelledby="home-founder-title">
+      <div class="home-founder__portrait">
+        <img src={founderPhoto} width="659" height="684" alt={isFrench ? 'Najet, fondatrice de Najesty' : 'Najet, founder of Najesty'} loading="lazy" decoding="async" />
+      </div>
+      <div class="home-copy">
+        <p class="home-kicker">{copy.founder.eyebrow}</p>
+        <h2 id="home-founder-title">{copy.founder.title}</h2>
+        <p>{copy.founder.body}</p>
+        <a class="home-link" href={content.ctas.atelierHref}>{copy.founder.link}</a>
+      </div>
+    </section>
+
+    <section id="parlons-de-votre-projet" class="home-contact home-section" aria-labelledby="home-contact-title">
+      <picture class="home-contact__image">
+        <source media="(max-width: 639px)" srcset="/images/hero/collection/chambre-boisee-mobile.webp" />
+        <img src="/images/hero/collection/chambre-boisee.webp" alt="" width="2400" height="1602" loading="lazy" decoding="async" />
+      </picture>
+      <div class="home-shell home-contact__inner">
+        <div class="home-copy">
+          <p class="home-kicker">{copy.contact.eyebrow}</p>
+          <h2 id="home-contact-title">{copy.contact.title}</h2>
+          <p>{copy.contact.body}</p>
+          <a class="home-link" href={`mailto:${brand.email}`}>{copy.contact.secondary}</a>
+        </div>
+        <div class="home-contact__panel">
+          <ContactRequestForm {locale} />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter {locale} showMarquee={false} showForm={false} showSocial={false} darkOnly />
+</BaseLayout>

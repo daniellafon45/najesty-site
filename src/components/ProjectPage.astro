@@ -1,0 +1,119 @@
+---
+import '../styles/portfolio.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageEnd from './PageEnd.astro';
+import PageHero from './PageHero.astro';
+import ProjectCards from './ProjectCards.astro';
+import { getContent } from '../data';
+import { home } from '../data/home';
+import { getProjectPhoto } from '../data/project-media';
+import type { Locale, WorkItem } from '../data/types';
+
+interface Props {
+  locale: Locale;
+  item: WorkItem;
+}
+
+const { locale, item } = Astro.props;
+const { workCategories, workItems, ui, ctas } = getContent(locale);
+const category = workCategories.find(({ id }) => id === item.category);
+const index = workItems.findIndex(({ id }) => id === item.id);
+const previous = workItems[(index - 1 + workItems.length) % workItems.length];
+const next = workItems[(index + 1) % workItems.length];
+const related = category
+  ? category.projects.filter(({ id }) => id !== item.id).slice(0, 3)
+  : workItems.filter(({ id }) => id !== item.id).slice(0, 3);
+const workBase = locale === 'fr' ? '/work' : '/en/work';
+const photo = getProjectPhoto(locale, item);
+const labels = {
+  fr: {
+    portfolio: 'Projets et inspirations',
+    breadcrumb: 'Fil d’Ariane',
+    about: 'Adapter ces idées à votre espace',
+    aboutBody: 'Nous pouvons reprendre un choix de matières, une façon de ranger ou une disposition du mobilier selon votre espace, vos habitudes et votre budget.',
+    more: 'Autres inspirations',
+    back: 'Tous les projets',
+    adjacent: 'Inspirations voisines',
+    photoNote: 'Photographie d’inspiration.',
+    photoCredit: 'Crédit photo',
+  },
+  en: {
+    portfolio: 'Projects and inspiration',
+    breadcrumb: 'Breadcrumb',
+    about: 'Make these ideas work in your space',
+    aboutBody: 'We can adapt a choice of materials, a storage idea or a furniture layout to your space, the way you live and your budget.',
+    more: 'More inspiration',
+    back: 'All projects',
+    adjacent: 'Adjacent projects',
+    photoNote: 'Inspiration photography.',
+    photoCredit: 'Photography credit',
+  },
+}[locale];
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${item.name} | Najesty`}
+  description={item.description}
+  forceLightHeader
+  activePath={workBase}
+  ogImage={photo.src}
+>
+  <main class="nj-page nj-project">
+    <PageHero title={item.name} eyebrow={category?.title ?? labels.portfolio} description={item.description} />
+    <div class="nj-shell">
+      <nav class="nj-project__trail" aria-label={labels.breadcrumb}>
+        <ul>
+          <li><a class="nj-link" href={workBase}>{labels.back}</a></li>
+          {category && <li><a class="nj-link" href={`${workBase}#${category.id}`}>{category.title}</a></li>}
+        </ul>
+      </nav>
+
+      <figure class="nj-project__cover">
+        <img src={photo.src} alt={photo.alt} fetchpriority="high" decoding="async" />
+        {
+          photo.source && (
+            <figcaption class="nj-photo-credit">
+              {labels.photoNote} <a href={photo.source}>{labels.photoCredit}</a>
+            </figcaption>
+          )
+        }
+      </figure>
+
+      <section class="nj-section nj-project__details">
+        <div class="nj-copy">
+          <h2 class="nj-section-title">{labels.about}</h2>
+          <p>{labels.aboutBody}</p>
+        </div>
+        <div class="nj-project__action">
+          {category && <a class="nj-link" href={`${workBase}#${category.id}`}>{category.title}</a>}
+          <a class="nj-button" href={ctas.primaryHref}>{home[locale].contact.primary}</a>
+        </div>
+      </section>
+
+      {
+        related.length > 0 && (
+          <section class="nj-section nj-project__related">
+            <div class="nj-project__related-heading">
+              <h2 class="nj-section-title">{labels.more}</h2>
+              <a class="nj-link" href={workBase}>{labels.back}</a>
+            </div>
+            <ProjectCards locale={locale} workBase={workBase} projects={related} />
+          </section>
+        )
+      }
+
+      <nav class="nj-project__adjacent" aria-label={labels.adjacent}>
+        <a href={`${workBase}/${previous.id}`}>
+          <span>{ui.prev}</span>
+          <strong>{previous.name}</strong>
+        </a>
+        <a href={`${workBase}/${next.id}`}>
+          <span>{ui.next}</span>
+          <strong>{next.name}</strong>
+        </a>
+      </nav>
+    </div>
+  </main>
+  <PageEnd locale={locale} />
+</BaseLayout>

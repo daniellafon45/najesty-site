@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SiteFooter from '../../components/SiteFooter.astro';
+import PageEnd from '../../components/PageEnd.astro';
+import PageHero from '../../components/PageHero.astro';
+import '../../styles/blog.css';
 import { brand, getContent } from '../../data';
 import {
   blogAudiences,
@@ -73,101 +75,95 @@ const faqSchema =
 
 <BaseLayout
   locale={locale}
-  title={`${post.title} — Najesty`}
+  title={post.title + ' — Najesty'}
   description={post.description}
-  forceLightHeader
   activePath="/blogue"
   ogImage={post.image}
   jsonLd={faqSchema ? [articleSchema, faqSchema] : articleSchema}
 >
-  <main class="page-blog-post">
-    <article class="page-blog-post__article">
-      <header class="page-blog-post__hero container">
-        <p class="page-blog__eyebrow">
-          <a href={blogIndexPath(locale)}>{meta.backToBlog}</a>
-        </p>
-        <p class="page-blog__meta">
-          <span>{blogCategories[locale][post.category]}</span>
-          <span aria-hidden="true">·</span>
-          <span>{blogAudiences[locale][post.audience]}</span>
-          <span aria-hidden="true">·</span>
-          <time datetime={post.pubDate}>{formatBlogDate(post.pubDate, locale)}</time>
-          <span aria-hidden="true">·</span>
-          <span>{post.readingMinutes} {meta.minRead}</span>
-        </p>
-        <h1>{post.title}</h1>
-        <p class="page-blog-post__answer">{post.answerBlock}</p>
-        {
-          enTwin && (
-            <p class="page-blog-post__lang">
-              <a href={blogPostPath('en', enTwin.slug)}>{meta.alsoInEn}</a>
-            </p>
-          )
-        }
-      </header>
+  <main class="nj-page nj-page--photo blog-article">
+    <article>
+      <PageHero title={post.title} image={post.image} imageAlt={post.imageAlt} />
 
-      <figure class="page-blog-post__figure container">
-        <img
-          src={post.image}
-          alt={post.imageAlt}
-          width={1400}
-          height={900}
-          decoding="async"
-          fetchpriority="high"
-        />
-      </figure>
+      <div class="nj-shell blog-reading">
+        <header class="blog-article__introduction">
+          <nav class="blog-article__links" aria-label="Navigation de l’article">
+            <a class="nj-link" href={blogIndexPath(locale)}>{meta.backToBlog}</a>
+            {
+              enTwin && (
+                <a class="nj-link" href={blogPostPath('en', enTwin.slug)}>{meta.alsoInEn}</a>
+              )
+            }
+          </nav>
+          <p class="blog-meta">
+            <span>{blogCategories[locale][post.category]}</span>
+            <span aria-hidden="true">·</span>
+            <span>{blogAudiences[locale][post.audience]}</span>
+            <span aria-hidden="true">·</span>
+            <time datetime={post.pubDate}>{formatBlogDate(post.pubDate, locale)}</time>
+            <span aria-hidden="true">·</span>
+            <span>{post.readingMinutes} {meta.minRead}</span>
+          </p>
+          <p class="blog-article__answer">{post.answerBlock}</p>
+        </header>
 
-      <div class="page-blog-post__body container">
-        {
-          post.sections.map((section) => (
-            <section>
-              <h2>{section.h2}</h2>
-              {section.paragraphs.map((p) => (
-                <p>{p}</p>
-              ))}
-              {section.list && (
-                <ul>
-                  {section.list.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          ))
-        }
+        <div class="blog-article__body">
+          {
+            post.sections.map((section) => (
+              <section>
+                <h2>{section.h2}</h2>
+                {section.paragraphs.map((paragraph) => (
+                  <p>{paragraph.replaceAll(' → ', ', puis ')}</p>
+                ))}
+                {section.list && (
+                  <ul>
+                    {section.list.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))
+          }
 
-        {
-          post.faq.length > 0 && (
-            <section class="page-blog-post__faq" aria-labelledby="blog-faq">
-              <h2 id="blog-faq">{meta.faqTitle}</h2>
-              {post.faq.map((item) => (
-                <details>
-                  <summary>{item.question}</summary>
-                  <p>{item.answer}</p>
-                </details>
-              ))}
-            </section>
-          )
-        }
+          {
+            post.faq.length > 0 && (
+              <section class="blog-article__faq" aria-labelledby="blog-faq">
+                <h2 id="blog-faq">{meta.faqTitle}</h2>
+                {post.faq.map((item) => (
+                  <details>
+                    <summary>{item.question}</summary>
+                    <p>{item.answer}</p>
+                  </details>
+                ))}
+              </section>
+            )
+          }
 
-        <aside class="page-blog-post__cta">
-          <h2>{post.cta.title}</h2>
-          <p>{post.cta.body}</p>
-          <a class="page-blog-post__btn" href={blogContactPath(locale)}>
-            {post.cta.label} →
-          </a>
-        </aside>
+          <aside class="blog-article__contact" aria-labelledby="article-contact-title">
+            <div>
+              <h2 id="article-contact-title">{post.cta.title}</h2>
+              <p>{post.cta.body}</p>
+            </div>
+            <a class="nj-link" href={blogContactPath(locale)}>{post.cta.label}</a>
+          </aside>
+        </div>
       </div>
     </article>
 
     {
       related.length > 0 && (
-        <section class="page-blog-post__related container" aria-labelledby="related-title">
-          <h2 id="related-title">{meta.relatedTitle}</h2>
-          <ul>
-            {related.map((r) => (
-              <li>
-                <a href={blogPostPath(locale, r.slug)}>{r.title}</a>
+        <section class="nj-shell nj-section blog-article__related" aria-labelledby="related-title">
+          <h2 id="related-title" class="nj-section-title">{meta.relatedTitle}</h2>
+          <ul class="blog-related">
+            {related.map((item) => (
+              <li class="blog-card">
+                <a class="blog-card__link" href={blogPostPath(locale, item.slug)}>
+                  <div class="blog-card__media">
+                    <img src={item.image} alt="" width={480} height={360} loading="lazy" decoding="async" />
+                  </div>
+                  <h3 class="blog-related__title">{item.title}</h3>
+                </a>
               </li>
             ))}
           </ul>
@@ -176,5 +172,5 @@ const faqSchema =
     }
   </main>
 
-  <SiteFooter locale={locale} />
+  <PageEnd locale={locale} showCta={false} />
 </BaseLayout>

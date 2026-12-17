@@ -1,0 +1,105 @@
+---
+import { organisation, organisationPhotos } from '../data/organisation';
+import type { Locale, WorkItem } from '../data/types';
+
+interface Props {
+  locale: Locale;
+  items: WorkItem[];
+  workHref: string;
+  eyebrow?: string;
+  title?: string;
+  intro?: string;
+}
+
+const { locale, items, workHref, eyebrow } = Astro.props;
+const copy = organisation[locale];
+const { title = copy.title, intro = copy.intro } = Astro.props;
+const cards = items.filter(({ id }) => Object.hasOwn(organisationPhotos, id));
+---
+
+<section class="organisation" aria-labelledby="organisation-title">
+  <div class="organisation__heading">
+    <div class="organisation__intro">
+      {eyebrow && <p class="home-kicker">{eyebrow}</p>}
+      <h2 id="organisation-title">{title}</h2>
+      <p>{intro}</p>
+    </div>
+    <div class="organisation__controls" hidden>
+      <button type="button" aria-controls="organisation-signatures" aria-label={copy.previous} data-previous>
+        {locale === 'fr' ? 'Précédent' : 'Previous'}
+      </button>
+      <button type="button" aria-controls="organisation-signatures" aria-label={copy.next} data-next>
+        {locale === 'fr' ? 'Suivant' : 'Next'}
+      </button>
+    </div>
+  </div>
+  <ul class="organisation__grid" id="organisation-signatures" aria-labelledby="organisation-title">
+    {
+      cards.map((item) => (
+        <li id={`work-${item.id}`}>
+          <a class="organisation__card" href={`${workHref}#${item.id}`}>
+            <img
+              src={organisationPhotos[item.id].src}
+              alt={organisationPhotos[item.id].alt[locale]}
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="organisation__caption">
+              <h3>{item.name}</h3>
+              {item.description && <p>{item.description}</p>}
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="organisation__photo-note">{copy.photoNote}</p>
+</section>
+
+<script>
+  const rail = document.getElementById('organisation-signatures');
+  const section = rail?.closest('.organisation');
+  const controls = section?.querySelector<HTMLElement>('.organisation__controls');
+  const previous = controls?.querySelector<HTMLButtonElement>('[data-previous]');
+  const next = controls?.querySelector<HTMLButtonElement>('[data-next]');
+
+  if (rail && controls && previous && next) {
+    const tolerance = 2;
+
+    const updateControls = () => {
+      const end = rail.scrollWidth - rail.clientWidth;
+      controls.hidden = end <= tolerance;
+      rail.tabIndex = controls.hidden ? -1 : 0;
+      previous.setAttribute('aria-disabled', String(rail.scrollLeft <= tolerance));
+      next.setAttribute('aria-disabled', String(rail.scrollLeft >= end - tolerance));
+    };
+
+    const step = (forward: boolean) => {
+      const start = rail.firstElementChild?.getBoundingClientRect().left ?? 0;
+      const end = rail.scrollWidth - rail.clientWidth;
+      const positions = Array.from(rail.children, (card) =>
+        Math.min(end, card.getBoundingClientRect().left - start),
+      );
+      const target = forward
+        ? positions.find((position) => position > rail.scrollLeft + tolerance)
+        : positions.findLast((position) => position < rail.scrollLeft - tolerance);
+      if (target === undefined) return;
+
+      rail.scrollTo({
+        left: target,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
+    };
+
+    previous.addEventListener('click', () => step(false));
+    next.addEventListener('click', () => step(true));
+    rail.addEventListener('scroll', updateControls, { passive: true });
+    rail.addEventListener('keydown', (event) => {
+      if (event.target !== rail || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+      event.preventDefault();
+      step(event.key === 'ArrowRight');
+    });
+    new ResizeObserver(updateControls).observe(rail);
+    updateControls();
+  }
+</script>

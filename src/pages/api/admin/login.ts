@@ -18,7 +18,7 @@ const MAX_EMAIL = 254;
 const MAX_PASSWORD = 256;
 
 export const POST: APIRoute = async ({ request }) => {
-  const secure = new URL(request.url).protocol === 'https:';
+  const secure = process.env.NODE_ENV === 'production' || new URL(request.url).protocol === 'https:';
 
   if (!request.headers.get('content-type')?.includes('application/json')) {
     return new Response(JSON.stringify({ ok: false, error: 'content-type' }), {

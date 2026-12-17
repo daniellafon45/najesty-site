@@ -1,0 +1,300 @@
+.blog-index,
+.blog-article {
+  --blog-ink: var(--nj-ink, #24201c);
+  --blog-copy: var(--nj-copy, #554b42);
+  --blog-rule: var(--nj-rule, #dfd7ce);
+  --blog-warm: var(--nj-warm, #f2eee7);
+}
+
+.blog-index .nj-hero--photo {
+  min-height: clamp(26rem, 66svh, 45rem);
+}
+
+.blog-article .nj-hero--photo {
+  min-height: clamp(23rem, 56svh, 38rem);
+  padding-bottom: clamp(2rem, 6vw, 4.5rem);
+}
+
+.blog-article .nj-hero__title {
+  max-width: 25ch;
+  font-size: clamp(2rem, 4.6vw, 4rem);
+  overflow-wrap: anywhere;
+}
+
+.blog-list,
+.blog-related {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.25rem, 2.8vw, 2.4rem);
+}
+
+.blog-card {
+  min-inline-size: 0;
+  background: #fff;
+  border: 1px solid var(--blog-rule);
+  border-radius: .25rem;
+}
+
+.blog-card__link {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-inline-size: 0;
+  height: 100%;
+  border-radius: inherit;
+  color: var(--blog-ink);
+  text-decoration: none;
+}
+
+.blog-card__link:focus-visible {
+  outline: 2px solid #835a3b;
+  outline-offset: 3px;
+}
+
+.blog-card__media {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: .2rem .2rem 0 0;
+  background: var(--blog-warm);
+}
+
+.blog-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .blog-card__media img {
+    transition: transform .35s ease;
+  }
+
+  .blog-card__link:hover img {
+    transform: scale(1.025);
+  }
+}
+
+.blog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .15rem .45rem;
+  margin: 0;
+  color: var(--blog-copy);
+  font-size: .79rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.blog-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  padding: clamp(1.05rem, 2.4vw, 1.6rem);
+  overflow-wrap: anywhere;
+}
+
+.blog-card__body h2,
+.blog-related__title {
+  margin: 0;
+  font-size: clamp(1.2rem, 1.7vw, 1.55rem);
+  font-weight: 720;
+  line-height: 1.23;
+  letter-spacing: -.025em;
+  text-wrap: pretty;
+}
+
+.blog-card__description {
+  margin: 0;
+  color: var(--blog-copy);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.blog-card__read {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: .35rem;
+  font-size: .94rem;
+  font-weight: 780;
+  text-decoration: underline;
+  text-decoration-color: #ad967f;
+  text-underline-offset: .27em;
+}
+
+.blog-card__link:is(:hover, :focus-visible) .blog-card__read {
+  text-decoration-color: currentColor;
+}
+
+.blog-article .blog-reading {
+  max-width: 46rem;
+  padding-block: clamp(2rem, 6vw, 4.75rem) clamp(2.5rem, 5vw, 4.5rem);
+  overflow-wrap: anywhere;
+}
+
+.blog-article__introduction {
+  margin-bottom: clamp(2.25rem, 5vw, 3.6rem);
+}
+
+.blog-article__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .3rem 1rem;
+  margin-bottom: .9rem;
+  border-bottom: 1px solid var(--blog-rule);
+}
+
+.blog-article__links .nj-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.blog-article__answer {
+  max-inline-size: 64ch;
+  margin: clamp(1.2rem, 3vw, 1.85rem) 0 0;
+  color: var(--blog-ink);
+  font-size: clamp(1.12rem, 2vw, 1.35rem);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.blog-article__body > section + section {
+  margin-top: clamp(2rem, 4.5vw, 3.2rem);
+}
+
+.blog-article__body h2 {
+  margin: 0 0 .95rem;
+  color: var(--blog-ink);
+  font-size: clamp(1.55rem, 2.8vw, 2.1rem);
+  font-weight: 720;
+  line-height: 1.18;
+  letter-spacing: -.035em;
+}
+
+.blog-article__body :is(p, li) {
+  color: var(--blog-copy);
+  font-size: clamp(1.02rem, 1.3vw, 1.12rem);
+  line-height: 1.7;
+}
+
+.blog-article__body p {
+  margin: 0;
+}
+
+.blog-article__body p + p {
+  margin-top: .85rem;
+}
+
+.blog-article__body ul {
+  margin: .85rem 0 0;
+  padding-inline-start: 1.35rem;
+}
+
+.blog-article__body li + li {
+  margin-top: .4rem;
+}
+
+.blog-article__faq details {
+  border-block-end: 1px solid var(--blog-rule);
+}
+
+.blog-article__faq details:first-of-type {
+  border-block-start: 1px solid var(--blog-rule);
+}
+
+.blog-article__faq summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 3.2rem;
+  padding: .8rem 2rem .8rem 0;
+  color: var(--blog-ink);
+  font-size: 1.02rem;
+  font-weight: 720;
+  line-height: 1.5;
+  cursor: pointer;
+  list-style: none;
+}
+
+.blog-article__faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.blog-article__faq summary::after {
+  position: absolute;
+  inset-inline-end: .2rem;
+  inset-block-start: 50%;
+  width: .8rem;
+  height: .8rem;
+  transform: translateY(-50%);
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+  content: '';
+}
+
+.blog-article__faq details[open] summary::after {
+  background-size: 100% 1px, 0 0;
+}
+
+.blog-article__faq details p {
+  padding: 0 1.7rem 1rem 0;
+}
+
+.blog-article__contact {
+  display: grid;
+  align-items: start;
+  gap: .35rem 1.5rem;
+  margin-top: clamp(2.25rem, 4.5vw, 3.25rem);
+  padding-top: clamp(1.3rem, 3vw, 2rem);
+  border-top: 1px solid var(--blog-rule);
+}
+
+.blog-article__contact h2 {
+  margin-bottom: .35rem;
+  font-size: clamp(1.22rem, 2.2vw, 1.5rem);
+  letter-spacing: -.02em;
+}
+
+.blog-article__contact .nj-link {
+  justify-self: start;
+}
+
+@media (min-width: 40rem) {
+  .blog-article__contact {
+    grid-template-columns: minmax(0, 1fr) fit-content(13rem);
+    align-items: center;
+  }
+}
+
+.blog-article__related {
+  border-top: 1px solid var(--blog-rule);
+}
+
+.blog-related {
+  margin: 1.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blog-related__title {
+  padding: clamp(.95rem, 2vw, 1.35rem);
+}
+
+@media (min-width: 40rem) {
+  .blog-list,
+  .blog-related {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 67rem) {
+  .blog-list,
+  .blog-related {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

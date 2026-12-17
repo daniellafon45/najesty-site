@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 
 type CursorMode = 'default' | 'hover' | 'go' | 'text' | 'cta';
 
-/** Survol d’une carte / frame image projet → curseur « avant » (cercle + flèche) */
+/** Cercle de survol des médias de projet */
 function isProjectMedia(el: Element | null): boolean {
   if (!el) return false;
   return Boolean(
@@ -54,7 +54,7 @@ function isDarkSurface(el: Element | null): boolean {
   if (!el) return false;
   return Boolean(
     el.closest(
-      '.hero, .marquee, .site-footer, .site-header:not(.is-light), [data-cursor-dark]',
+      '.hero, .home-hero, .nj-hero--photo, .marquee, .site-footer, .site-header:not(.is-light), [data-cursor-dark]',
     ),
   );
 }
@@ -227,17 +227,6 @@ export default function CustomCursor() {
     <div ref={rootRef} className="c-cursor" aria-hidden="true">
       <div ref={ringRef} className="c-cursor__ring is-default">
         <span className="c-cursor__label" />
-        <span className="c-cursor__go" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" width="22" height="22">
-            <path
-              d="M5 12h12M13 6l6 6-6 6"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </span>
       </div>
       <div ref={dotRef} className="c-cursor__dot is-default" />
     </div>,

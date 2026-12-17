@@ -1,0 +1,105 @@
+---
+import '../styles/portfolio.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageEnd from './PageEnd.astro';
+import PageHero from './PageHero.astro';
+import ProjectCards from './ProjectCards.astro';
+import { getContent } from '../data';
+import { home } from '../data/home';
+import type { Locale } from '../data/types';
+
+interface Props {
+  locale: Locale;
+  view?: 'expertises' | 'secteurs';
+}
+
+const { locale, view = 'expertises' } = Astro.props;
+const { workCategories, workFilters, workMeta, workSectors, ui } = getContent(locale);
+const bySector = view === 'secteurs';
+const heroImage = '/images/hero/collection/cuisine-claire.webp';
+const workBase = locale === 'fr' ? '/work' : '/en/work';
+const groupLabels = {
+  fr: {
+    portfolio: 'Projets et inspirations',
+    sectors: 'Projets et inspirations par secteur',
+    intro: 'Repérez des idées d’aménagement, de matières et de rangement. Parcourez les exemples par service ou par type de lieu pour préciser ce qui vous convient.',
+    jump: 'Parcourir les catégories',
+    photoNote: 'Photographies d’inspiration et visuels d’atelier.',
+    photoCredit: 'Crédits des photos',
+  },
+  en: {
+    portfolio: 'Projects and inspiration',
+    sectors: 'Projects and inspiration by sector',
+    intro: 'Find ideas for layouts, materials and storage. Browse examples by service or type of space to find an approach that works for you.',
+    jump: 'Browse categories',
+    photoNote: 'Inspiration photography and studio visuals.',
+    photoCredit: 'Photography credits',
+  },
+}[locale];
+const groups = bySector ? workSectors : workCategories;
+const seenAnchors = new Set(groups.map(({ id }) => id));
+const sections = groups.map((group) => ({
+  ...group,
+  projects: group.projects.map((project) => {
+    const anchor = seenAnchors.has(project.id) ? undefined : project.id;
+    seenAnchors.add(project.id);
+    return { ...project, anchor };
+  }),
+}));
+---
+
+<BaseLayout
+  locale={locale}
+  title={bySector ? workMeta.sectorsTitle : workMeta.title}
+  description={bySector ? workMeta.sectorsDescription : workMeta.description}
+  ogImage={heroImage}
+  activePath={workBase}
+>
+  <main class="nj-page nj-page--photo nj-portfolio">
+    <PageHero
+      title={bySector ? groupLabels.sectors : groupLabels.portfolio}
+      description={groupLabels.intro}
+      image={heroImage}
+      imagePosition="center 62%"
+      actions={[{ label: home[locale].contact.primary, href: workMeta.heroCtaHref }]}
+    />
+
+    <div class="nj-shell">
+      <nav class="nj-portfolio__filters" aria-label={ui.filtersLabel}>
+        <ul>
+          {
+            workFilters.map((filter) => (
+              <li>
+                <a href={filter.href} aria-current={filter.id === view ? 'page' : undefined} data-filter={filter.id}>
+                  {filter.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <nav class="nj-portfolio__jump" aria-label={groupLabels.jump}>
+        <ul>
+          {sections.map((section) => <li><a class="nj-link" href={`#${section.id}`}>{section.title}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="nj-portfolio__groups" id="work-grid">
+        {
+          sections.map((section) => (
+            <section class="nj-portfolio__group" id={section.id} aria-labelledby={`heading-${section.id}`}>
+              <h2 class="nj-section-title" id={`heading-${section.id}`}>{section.title}</h2>
+              <ProjectCards locale={locale} workBase={workBase} projects={section.projects} />
+            </section>
+          ))
+        }
+      </div>
+
+      <p class="nj-photo-credit nj-portfolio__credit">
+        {groupLabels.photoNote} <a href="/images/work/CREDITS.md">{groupLabels.photoCredit}</a>
+      </p>
+    </div>
+  </main>
+  <PageEnd locale={locale} />
+</BaseLayout>

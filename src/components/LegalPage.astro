@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from './PageHero.astro';
+import PageEnd from './PageEnd.astro';
+import { brand, getContent, type Locale } from '../data';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { pages: { legal }, ui } = getContent(locale);
+const french = locale === 'fr';
+---
+
+<BaseLayout {locale} title={legal.title} description={legal.p2} forceLightHeader activePath={ui.legalHref}>
+  <main class="nj-page">
+    <PageHero title={legal.h1} />
+    <div class="nj-shell nj-section">
+      <h2 class="nj-section-title">{brand.legalName}</h2>
+      <p class="nj-copy">{brand.region}</p>
+      <a class="nj-link" href={'mailto:' + brand.email}>{brand.email}</a>
+      <p class="nj-copy">{legal.p2}</p>
+      <a class="nj-link" href={french ? '/' : '/en/'}>{legal.back}</a>
+    </div>
+  </main>
+  <PageEnd {locale} showCta={false} />
+</BaseLayout>

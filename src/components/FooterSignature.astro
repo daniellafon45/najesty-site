@@ -1,0 +1,80 @@
+<div class="footer-signature" data-footer-signature aria-hidden="true">
+  <span class="footer-signature__frame"></span>
+  <img class="footer-signature__mark" src="/brand/logo-najette-white.png" alt="" width="439" height="416" loading="lazy" decoding="async" />
+</div>
+
+<script>
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (!motion.matches && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: 0.45 });
+
+    for (const signature of document.querySelectorAll('[data-footer-signature]')) {
+      signature.classList.add('can-animate');
+      observer.observe(signature);
+    }
+  }
+</script>
+
+<style>
+  .footer-signature {
+    position: relative;
+    display: grid;
+    width: min(100%, 10rem);
+    aspect-ratio: 1;
+    place-items: center;
+    align-self: center;
+    justify-self: end;
+    color: #dbc6ac;
+  }
+
+  .footer-signature__frame {
+    position: absolute;
+    inset: 3%;
+    border: 1px solid currentColor;
+    border-radius: 51% 51% 0 0;
+    opacity: .55;
+  }
+
+  .footer-signature__mark {
+    width: 73%;
+    height: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .can-animate:not(.is-visible) > * {
+      opacity: 0;
+    }
+
+    .is-visible .footer-signature__frame {
+      animation: signature-frame 1.35s ease-out both;
+    }
+
+    .is-visible .footer-signature__mark {
+      animation: signature-mark .9s .4s ease-out both;
+    }
+  }
+
+  @keyframes signature-frame {
+    from { clip-path: inset(100% 0 0); opacity: 0; }
+    to { clip-path: inset(0); opacity: .55; }
+  }
+
+  @keyframes signature-mark {
+    from { opacity: 0; transform: translateY(.45rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 800px) {
+    .footer-signature {
+      width: 6.5rem;
+      justify-self: start;
+    }
+  }
+</style>

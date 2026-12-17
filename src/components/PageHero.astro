@@ -1,0 +1,41 @@
+---
+import '../styles/interior.css';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  imagePosition?: string;
+  id?: string;
+  actions?: { label: string; href: string; secondary?: boolean }[];
+}
+
+const { title, eyebrow, description, image, imageAlt = '', imagePosition, id = 'hero', actions = [] } = Astro.props;
+---
+
+<header class:list={['nj-hero', { 'nj-hero--photo': image }]} {id} aria-labelledby={`${id}-title`}>
+  {image && (
+    <img
+      class="nj-hero__image"
+      src={image}
+      alt={imageAlt}
+      fetchpriority="high"
+      decoding="async"
+      style={imagePosition && `object-position: ${imagePosition}`}
+    />
+  )}
+  <div class="nj-shell nj-hero__content">
+    {eyebrow && <p class="nj-kicker">{eyebrow}</p>}
+    <h1 class="nj-hero__title" id={`${id}-title`}>{title}</h1>
+    {description && <p class="nj-hero__description">{description}</p>}
+    {actions.length > 0 && (
+      <div class="nj-actions">
+        {actions.map(({ label, href, secondary }) => (
+          <a class:list={['nj-button', { 'nj-button--secondary': secondary }]} {href}>{label}</a>
+        ))}
+      </div>
+    )}
+  </div>
+</header>

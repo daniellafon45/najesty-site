@@ -1,202 +1,153 @@
 import { useEffect, useRef, useState } from 'react';
-import type { HeroSlide } from '../data/types';
+import type { HomeContent } from '../data/home';
+import type { HeroSlide, Locale } from '../data/types';
 
-const IMAGE_INTERVAL_MS = 5500;
+const IMAGE_INTERVAL_MS = 6500;
 const VIDEO_FALLBACK_MS = 16000;
 
 type Props = {
-  slides: HeroSlide[];
-  seoH1: string;
-  scrollLabel: string;
-  primaryCta: string;
+  slides: Pick<HeroSlide, 'id' | 'title' | 'image' | 'mobileImage' | 'video'>[];
+  copy: HomeContent['hero'];
+  locale: Locale;
   primaryHref: string;
-  secondaryCta: string;
   secondaryHref: string;
 };
 
-export default function Hero({
-  slides,
-  seoH1,
-  scrollLabel,
-  primaryCta,
-  primaryHref,
-  secondaryCta,
-  secondaryHref,
-}: Props) {
+export default function Hero({ slides, copy, locale, primaryHref, secondaryHref }: Props) {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const [failedIndex, setFailedIndex] = useState<number | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const isFrench = locale === 'fr';
 
   const active = slides[index];
-  const showsVideo = Boolean(active.video) && failedIndex !== index;
+  const showsVideo = Boolean(active.video) && failedIndex !== index && !reducedMotion;
+  const auto = !reducedMotion && !hovered && !focused;
 
-  // Slides image : défilement automatique, en pause tant que la souris survole le hero.
   useEffect(() => {
-    if (showsVideo || paused) return;
-    const id = window.setInterval(() => {
-      setIndex((i) => (i + 1) % slides.length);
-    }, IMAGE_INTERVAL_MS);
-    return () => window.clearInterval(id);
-  }, [showsVideo, paused, slides.length]);
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
 
-  // Slide vidéo : lecture jusqu'au bout puis slide suivante (le survol ne la fige pas).
   useEffect(() => {
-    if (!showsVideo) return;
+    if (!auto || showsVideo || slides.length < 2) return;
+    const id = window.setTimeout(() => setIndex((current) => (current + 1) % slides.length), IMAGE_INTERVAL_MS);
+    return () => window.clearTimeout(id);
+  }, [auto, showsVideo, index, slides.length]);
+
+  useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!showsVideo || !video) return;
 
-    let done = false;
-    let fallback = 0;
+    let disposed = false;
+    let timeout = 0;
     const advance = () => {
-      if (done) return;
-      done = true;
-      setIndex((i) => (i + 1) % slides.length);
+      if (disposed) return;
+      disposed = true;
+      setIndex((current) => (current + 1) % slides.length);
     };
     const fail = () => {
-      if (done) return;
-      done = true;
+      if (disposed) return;
+      disposed = true;
       setFailedIndex(index);
     };
-    // Filet de sécurité si `ended` n'arrive jamais (durée réelle + marge).
-    const armFallback = () => {
-      window.clearTimeout(fallback);
-      const ms =
-        Number.isFinite(video.duration) && video.duration > 0
-          ? video.duration * 1000 + 2000
-          : VIDEO_FALLBACK_MS;
-      fallback = window.setTimeout(advance, ms);
+    const armTimeout = () => {
+      window.clearTimeout(timeout);
+      const remaining = video.duration - video.currentTime;
+      timeout = window.setTimeout(advance,
+        Number.isFinite(remaining) && remaining > 0 ? remaining * 1000 + 2000 : VIDEO_FALLBACK_MS);
     };
 
     video.addEventListener('ended', advance);
     video.addEventListener('error', fail);
-    video.addEventListener('playing', armFallback);
-    try {
-      video.currentTime = 0;
-    } catch {
-      /* ignore seek before metadata */
-    }
-    video.play().catch((err: unknown) => {
-      if ((err as { name?: string } | null)?.name !== 'AbortError') fail();
+    video.addEventListener('playing', armTimeout);
+    armTimeout();
+    video.play().catch((error: unknown) => {
+      if ((error as { name?: string } | null)?.name !== 'AbortError') fail();
     });
 
     return () => {
-      done = true;
+      disposed = true;
+      window.clearTimeout(timeout);
       video.removeEventListener('ended', advance);
       video.removeEventListener('error', fail);
-      video.removeEventListener('playing', armFallback);
-      window.clearTimeout(fallback);
-      try {
-        video.pause();
-      } catch {
-        /* ignore */
-      }
+      video.removeEventListener('playing', armTimeout);
+      video.pause();
     };
   }, [showsVideo, index, slides.length]);
 
   return (
     <section
-      className="hero"
       id="hero"
-      data-node-id="1:6"
-      onPointerEnter={(e) => {
-        if (e.pointerType === 'mouse') setPaused(true);
-      }}
-      onPointerLeave={(e) => {
-        if (e.pointerType === 'mouse') setPaused(false);
-      }}
+      className={`home-hero${showsVideo ? ' home-hero--video' : ''}`}
+      aria-labelledby="home-title"
+      onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHovered(true); }}
+      onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHovered(false); }}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
     >
-      <h1 className="visually-hidden">{seoH1}</h1>
-
-      <div className="hero__slides">
-        {slides.map((slide, i) => {
-          const activeSlide = i === index;
-          const slideShowVideo = activeSlide && Boolean(slide.video) && failedIndex !== i;
+      <div className="home-hero__slides">
+        {slides.map((slide, position) => {
+          const isActive = position === index;
           return (
             <div
               key={slide.id}
-              className={`hero__slide${activeSlide ? ' is-active' : ''}`}
-              aria-hidden={!activeSlide}
+              className={`home-hero__image${isActive ? ' is-active' : ''}`}
+              aria-hidden="true"
             >
-              <div className="hero__media">
-                {slide.image && (
+              {slide.image && (
+                <picture>
+                  {slide.mobileImage && (
+                    <source media="(max-width: 639px) and (orientation: portrait)" srcSet={slide.mobileImage} />
+                  )}
                   <img
-                    key={activeSlide && !slideShowVideo ? `zoom-${slide.id}` : slide.id}
-                    className={`hero__image${activeSlide && !slideShowVideo ? ' is-zooming' : ''}${slideShowVideo ? ' hero__image--poster' : ''}`}
                     src={slide.image}
-                    alt={slide.caption}
+                    alt=""
                     width={1920}
                     height={1080}
-                    decoding={i === 0 ? 'sync' : 'async'}
-                    loading={i === 0 ? 'eager' : 'lazy'}
-                    fetchPriority={i === 0 ? 'high' : 'low'}
+                    loading={position === 0 ? 'eager' : 'lazy'}
+                    decoding={position === 0 ? 'sync' : 'async'}
+                    fetchPriority={position === 0 ? 'high' : 'low'}
                   />
-                )}
-                {slideShowVideo && slide.video && (
-                  <video
-                    ref={videoRef}
-                    className="hero__video"
-                    src={slide.video}
-                    poster={slide.image}
-                    muted
-                    playsInline
-                    autoPlay
-                    preload="none"
-                    disablePictureInPicture
-                    aria-label={slide.title}
-                  />
-                )}
-              </div>
+                </picture>
+              )}
+              {isActive && showsVideo && slide.video && (
+                <video ref={videoRef} src={slide.video} poster={slide.image} muted playsInline preload="none" />
+              )}
             </div>
           );
         })}
       </div>
 
-      <div className="hero__copy">
-        <p className="hero__title">{active.title}</p>
-        <p className="hero__caption">{active.caption}</p>
-        <div className="hero__actions">
-          <a
-            className="hero__cta hero__cta--primary"
-            href={primaryHref}
-            data-cursor="cta"
-            data-cursor-label="Go"
-          >
-            {primaryCta}
-          </a>
-          <a
-            className="hero__cta hero__cta--ghost"
-            href={secondaryHref}
-            data-cursor="view"
-          >
-            {secondaryCta}
-          </a>
+      <div className="home-shell home-hero__copy">
+        <div className="home-hero__content">
+          <p className="home-kicker">{copy.eyebrow}</p>
+          <h1 id="home-title">{copy.title}</h1>
+          <p className="home-hero__intro">{copy.body}</p>
+          <div className="home-actions">
+            <a className="home-button home-button--light" href={primaryHref}>{copy.primary}</a>
+            <a className="home-button home-button--outline" href={secondaryHref}>{copy.secondary}</a>
+          </div>
+          <p className="home-hero__location">{copy.location}</p>
+        </div>
+        <div className="home-hero__controls" role="group" aria-label={isFrench ? 'Images de l’accueil' : 'Homepage images'}>
+          {slides.map((slide, position) => (
+            <button
+              key={slide.id}
+              className="home-hero__dot"
+              type="button"
+              aria-label={`${position + 1}. ${slide.title}`}
+              aria-pressed={position === index}
+              onClick={() => setIndex(position)}
+            />
+          ))}
         </div>
       </div>
-
-      <div className="hero__dots" role="tablist" aria-label="Slides">
-        {slides.map((slide, i) => (
-          <button
-            key={slide.id}
-            type="button"
-            className={`hero__dot${i === index ? ' is-active' : ''}`}
-            aria-label={slide.title}
-            aria-selected={i === index}
-            onClick={() => setIndex(i)}
-          />
-        ))}
-      </div>
-
-      <a className="hero__scroll" href="#vision" aria-label={scrollLabel}>
-        <span className="hero__scroll-ring" />
-        <img
-          className="hero__scroll-arrow"
-          src="/images/icons/scroll-arrow.svg"
-          alt=""
-          width={29}
-          height={42}
-        />
-      </a>
     </section>
   );
 }

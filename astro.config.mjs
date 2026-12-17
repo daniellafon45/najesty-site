@@ -1,10 +1,10 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
-import cloudflare from '@astrojs/cloudflare';
+import node from '@astrojs/node';
 
 export default defineConfig({
-  site: 'https://najesty.ca',
+  site: 'https://najesty.stride-qc.ca',
   output: 'server',
   compressHTML: true,
   prefetch: {
@@ -14,9 +14,7 @@ export default defineConfig({
   build: {
     inlineStylesheets: 'auto',
   },
-  adapter: cloudflare({
-    platformProxy: { enabled: false },
-  }),
+  adapter: node({mode: 'standalone'}),
   i18n: {
     defaultLocale: 'fr',
     locales: ['fr', 'en'],

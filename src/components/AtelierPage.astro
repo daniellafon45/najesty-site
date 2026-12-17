@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageEnd from './PageEnd.astro';
+import PageHero from './PageHero.astro';
+import { getContent, type Locale } from '../data';
+import '../styles/studio-pages.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isFrench = locale === 'fr';
+const { atelier, atelierPage, pages, ctas } = getContent(locale);
+const heroImage = '/images/hero/hd/salle-a-manger.webp';
+const portrait = '/images/founder/native/eliahna-01-reflet.png';
+const copy = isFrench ? {
+  title: 'L’atelier de Najet',
+  intro: 'Design d’intérieur, décoration et mise en valeur de propriétés. Des choix adaptés à vos usages et à votre budget.',
+  founder: 'Najet, fondatrice de Najesty',
+  bio: [
+    'Najet a fondé Najesty parce qu’elle croit qu’un espace se ressent avant de se décrire. L’atelier conçoit des intérieurs beaux, pratiques et apaisants, avec des choix qui tiennent dans votre budget.',
+    'Nous accompagnons les foyers, les propriétaires qui vendent et les lieux d’accueil. La conception et le magasinage se font à distance au Canada, en Europe et en Afrique. La mise en place sur place est offerte au Canada, selon le projet.',
+  ],
+  services: 'Vous pouvez faire appel à l’atelier pour une étape précise ou un accompagnement complet. Nous définissons ensemble les livrables et les achats à prioriser.',
+  call: 'Demander un appel gratuit de 15 min',
+  seeServices: 'Voir les services',
+} : {
+  title: 'Najet’s studio',
+  intro: 'Interior design, decoration and home staging. Choices that fit how you use your space and what you want to spend.',
+  founder: 'Najet, founder of Najesty',
+  bio: [
+    'Najet founded Najesty on the belief that you feel a space before you can describe it. The studio designs beautiful, practical and calm interiors, with choices that fit your budget.',
+    'We work with homeowners, home sellers and hospitality spaces. Remote design and sourcing are available in Canada, Europe and Africa. On-site installation is available in Canada, depending on the project.',
+  ],
+  services: 'Work with the studio on one stage or throughout your project. Together, we decide what you need delivered and which purchases to prioritize.',
+  call: 'Request a free 15-minute call',
+  seeServices: 'See the services',
+};
+---
+
+<BaseLayout
+  {locale}
+  title={pages.atelier.title}
+  description={pages.atelier.description}
+  activePath={isFrench ? '/atelier' : '/en/atelier'}
+>
+  <main class="nj-page nj-page--photo atelier-redesign">
+    <PageHero
+      id="hero"
+      title={copy.title}
+      description={copy.intro}
+      image={heroImage}
+      imagePosition="center 55%"
+      actions={[
+        { label: copy.call, href: ctas.primaryHref },
+        { label: copy.seeServices, href: '#services', secondary: true },
+      ]}
+    />
+
+    <section class="nj-shell nj-section studio-split atelier-founder" aria-labelledby="studio-founder-title">
+      <img src={portrait} alt={atelierPage.welcomeImageAlt} width="659" height="684" loading="lazy" decoding="async" />
+      <div>
+        <h2 id="studio-founder-title" class="nj-section-title">
+          {copy.founder}
+        </h2>
+        <div class="nj-copy studio-biography">
+          {copy.bio.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+        <a class="nj-link" href={ctas.methodHref}>{ctas.methodDiscover}</a>
+      </div>
+    </section>
+
+    <section id="services" class="nj-section studio-services" aria-labelledby="studio-services-title">
+      <div class="nj-shell studio-split">
+        <div>
+          <h2 id="studio-services-title" class="nj-section-title">{atelier.title}</h2>
+          <p class="nj-copy">{copy.services}</p>
+        </div>
+        <ul class="studio-service-list">
+          {atelier.services.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="nj-shell nj-section" aria-labelledby="studio-pillars-title">
+      <h2 id="studio-pillars-title" class="nj-section-title">{isFrench ? 'Ce qui guide notre travail' : 'What guides our work'}</h2>
+      <div class="studio-principles studio-principles--grid">
+        {atelierPage.pillars.map((item) => (
+          <article>
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  </main>
+  <PageEnd {locale} />
+</BaseLayout>

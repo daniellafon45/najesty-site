@@ -17,3 +17,5 @@ Choix adaptés au sens de chaque signature Najesty.
 | 10-next-level.jpg | Next Level | Salon ambitieux |
 
 Source: https://unsplash.com
+
+Le bandeau « Projets et inspirations » utilise une [photographie de cuisine par Ali Soheil sur Pexels](https://www.pexels.com/photo/modern-bright-kitchen-interior-with-appliances-38071645/).

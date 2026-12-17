@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageEnd from './PageEnd.astro';
+import PageHero from './PageHero.astro';
+import FounderCarousel from './FounderCarousel';
+import LazyVideo from './LazyVideo.astro';
+import { getContent, type Locale } from '../data';
+import { getFounderGallery } from '../lib/admin/content';
+import '../styles/studio-pages.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isFrench = locale === 'fr';
+const { visionPage, faq, pages, ctas } = getContent(locale);
+const heroImage = '/images/hero/hd/maison.webp';
+const portraitFiles = new Map([
+  ['/api/media/f9484be1a7fe165a0ea609035726ffe8', 'najet-souriante.webp'],
+  ['/api/media/5ffefaad9eb7a2b0bf4ceba9ae90ec54', 'najet-portrait-lumineux.webp'],
+  ['/images/founder/eliahna-01-reflet.png', 'najet-reflet.webp'],
+  ['/images/founder/eliahna-02-neige.png', 'najet-neige.webp'],
+  ['/images/founder/eliahna-03-route.png', 'najet-au-volant.webp'],
+  ['/images/founder/eliahna-04-venise.png', 'najet-venise.webp'],
+]);
+const portraits = (await getFounderGallery()).map((item) => {
+  const file = portraitFiles.get(item.src);
+  const localizedSlide = visionPage.founder.slides.find(({ src }) => src === item.src);
+  return {
+    src: file ? '/images/founder/hd/' + file : item.src,
+    alt: localizedSlide?.alt ?? item.alt,
+  };
+});
+const callLabel = isFrench ? 'Demander un appel gratuit de 15 min' : 'Request a free 15-minute call';
+---
+
+<BaseLayout
+  {locale}
+  title={pages.vision.title}
+  description={pages.vision.description}
+  activePath={isFrench ? '/vision' : '/en/vision'}
+  includeFaqSchema
+>
+  <main class="nj-page nj-page--photo vision-redesign">
+    <PageHero
+      id="hero"
+      eyebrow={isFrench ? 'Notre vision' : 'Our vision'}
+      title={isFrench ? 'Des intérieurs pensés pour votre quotidien' : 'Interiors designed for everyday life'}
+      description={isFrench
+        ? 'Nous partons de vos habitudes, de votre style et de votre budget pour dessiner un plan clair avant les achats.'
+        : 'We start with how you live, your style and your budget, so you have a clear plan before you shop.'}
+      image={heroImage}
+      imagePosition="center 57%"
+      actions={[
+        { label: callLabel, href: ctas.primaryHref },
+        { label: ctas.secondary, href: ctas.secondaryHref, secondary: true },
+      ]}
+    />
+
+    <section class="nj-shell nj-section studio-split vision-approach" aria-labelledby="vision-approach-title">
+      <div>
+        <h2 id="vision-approach-title" class="nj-section-title">{isFrench ? 'Notre approche' : 'Our approach'}</h2>
+        <div class="studio-principles">
+          {visionPage.blocks.map((item) => (
+            <article>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </article>
+          ))}
+        </div>
+        <a class="nj-link studio-approach-link" href={ctas.methodHref}>
+          {isFrench ? 'Découvrir notre méthode' : 'See how we work'}
+        </a>
+      </div>
+      <FounderCarousel
+        client:visible
+        slides={portraits}
+        label={visionPage.founder.carouselLabel}
+        caption={visionPage.founder.caption.replace(' — ', ', ')}
+      />
+    </section>
+
+    <div class="nj-shell vision-film">
+      <LazyVideo
+        src={visionPage.video}
+        title={isFrench ? 'Présentation de Najesty' : 'Najesty studio film'}
+        poster="/images/work/01-featured-najesty.jpg"
+        className="vision-film__video"
+      />
+      <a class="nj-link vision-film__link" href={visionPage.video}>
+        {isFrench ? 'Ouvrir la vidéo' : 'Open the video'}
+      </a>
+    </div>
+
+    <div class="nj-shell studio-quote">
+      <figure>
+        <blockquote>{isFrench ? `« ${visionPage.quote.text} »` : `“${visionPage.quote.text}”`}</blockquote>
+        <figcaption>{visionPage.quote.author}</figcaption>
+      </figure>
+    </div>
+
+    <section class="nj-shell nj-section studio-faq" aria-labelledby="vision-faq">
+      <h2 id="vision-faq" class="nj-section-title">{visionPage.faqTitle}</h2>
+      <div class="studio-faq__items">
+        {faq.map((item) => (
+          <details>
+            <summary>{item.question}</summary>
+            <p>{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </main>
+  <PageEnd {locale} />
+</BaseLayout>

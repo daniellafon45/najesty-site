@@ -1,0 +1,79 @@
+---
+import '../styles/portfolio.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageEnd from './PageEnd.astro';
+import PageHero from './PageHero.astro';
+import ProjectCards from './ProjectCards.astro';
+import { getContent } from '../data';
+import { home } from '../data/home';
+import { serviceCopy } from '../data/service-copy';
+import type { Locale, ServicePage as ServiceData } from '../data/types';
+
+interface Props {
+  locale: Locale;
+  service: ServiceData;
+}
+
+const { locale, service } = Astro.props;
+const { workCategories, ctas, ui } = getContent(locale);
+const category = workCategories.find(({ id }) => id === service.id);
+const copy = serviceCopy[locale][service.id] ?? { lead: service.intro, body: service.body };
+const workBase = locale === 'fr' ? '/work' : '/en/work';
+const serviceBase = locale === 'fr' ? '/services' : '/en/services';
+const labels = {
+  fr: {
+    back: 'Tous les projets',
+    image: 'Photographie d’inspiration',
+    credit: 'Crédit photo',
+    related: 'Inspirations associées',
+    call: 'Appel gratuit de 15 minutes, sans engagement.',
+  },
+  en: {
+    back: 'All projects',
+    image: 'Inspiration photography',
+    credit: 'Photography credit',
+    related: 'Related inspiration',
+    call: 'Free 15-minute call, with no commitment.',
+  },
+}[locale];
+---
+
+<BaseLayout
+  locale={locale}
+  title={service.metaTitle}
+  description={service.metaDescription}
+  forceLightHeader
+  activePath={`${serviceBase}/${service.slug}`}
+  ogImage={service.image}
+>
+  <main class="nj-page nj-service">
+    <PageHero eyebrow={ui.expertises} title={service.title} description={copy.lead} />
+
+    <section class="nj-shell nj-service__overview">
+      <div class="nj-copy nj-service__copy">
+        <p>{copy.body}</p>
+        <div class="nj-service__actions">
+          <a class="nj-button" href={ctas.primaryHref}>{home[locale].contact.primary}</a>
+          <a class="nj-link" href={workBase}>{labels.back}</a>
+        </div>
+        <p class="nj-photo-credit">{labels.call}</p>
+      </div>
+      <figure class="nj-service__photo">
+        <img src={service.image} alt={`${labels.image} · ${service.title}`} fetchpriority="high" decoding="async" />
+        <figcaption class="nj-photo-credit">
+          {labels.image}. <a href="/images/work/CREDITS.md">{labels.credit}</a>
+        </figcaption>
+      </figure>
+    </section>
+
+    {
+      category && category.projects.length > 0 && (
+        <section class="nj-shell nj-section nj-service__related" aria-labelledby="service-projects">
+          <h2 class="nj-section-title" id="service-projects">{labels.related}</h2>
+          <ProjectCards locale={locale} workBase={workBase} projects={category.projects} />
+        </section>
+      )
+    }
+  </main>
+  <PageEnd locale={locale} />
+</BaseLayout>

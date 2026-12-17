@@ -51,7 +51,8 @@ export default function Header({
         return;
       }
       const bottom = hero.getBoundingClientRect().bottom;
-      setLight(bottom < 80);
+      const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 80;
+      setLight(bottom <= headerHeight);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -71,8 +72,8 @@ export default function Header({
           <img
             src="/brand/logo-najette.png?v=12"
             alt={legalName}
-            width={72}
-            height={68}
+            width={451}
+            height={428}
           />
         </a>
         <nav className="site-nav" aria-label={ui.navLabel}>
@@ -100,6 +101,7 @@ export default function Header({
             className="site-nav__burger"
             aria-label={open ? ui.closeMenu : ui.openMenu}
             aria-expanded={open}
+            aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
           >
             <span />
@@ -107,57 +109,28 @@ export default function Header({
           </button>
         </nav>
       </div>
-      {open && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'var(--ink-deep)',
-            zIndex: 99,
-            display: 'grid',
-            placeItems: 'center',
-            pointerEvents: 'auto',
-          }}
-        >
-          <nav
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '1.75rem',
-              textAlign: 'center',
-            }}
-          >
-            {nav.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                style={{
-                  color: 'var(--cream)',
-                  fontSize: '1.75rem',
-                  letterSpacing: '0.15em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                {item.label}
-              </a>
-            ))}
+      <div id="mobile-menu" className="site-menu" hidden={!open}>
+        <nav className="site-menu__links" aria-label={ui.navLabel}>
+          {nav.map((item) => (
             <a
-              href={langSwitchHref}
+              key={item.href}
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
               onClick={() => setOpen(false)}
-              style={{
-                color: 'var(--cream)',
-                fontSize: '1rem',
-                letterSpacing: '0.12em',
-                textTransform: 'uppercase',
-                opacity: 0.85,
-              }}
             >
-              {ui.langSwitchLabel}
+              {item.label}
             </a>
-          </nav>
-        </div>
-      )}
+          ))}
+          <a
+            className="site-menu__lang"
+            href={langSwitchHref}
+            hrefLang={langSwitchHref.startsWith('/en') ? 'en-CA' : 'fr-CA'}
+            onClick={() => setOpen(false)}
+          >
+            {ui.langSwitchLabel}
+          </a>
+        </nav>
+      </div>
     </header>
   );
 }

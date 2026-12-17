@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactRequestForm from './ContactRequestForm.astro';
+import PageHero from './PageHero.astro';
+import PageEnd from './PageEnd.astro';
+import { brand, getContent, type Locale } from '../data';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isFrench = locale === 'fr';
+const heroImage = '/images/hero/collection/salon-lumineux.webp';
+const { ctas, pages, contactPage } = getContent(locale);
+const phone = brand.phone?.trim();
+const phoneHref = brand.phoneHref || (phone ? 'tel:' + phone.replace(/[^\d+]/g, '') : undefined);
+const copy = isFrench ? {
+  eyebrow: 'Contact',
+  intro: 'En 15 minutes, nous faisons le point sur votre espace et votre budget. Cet appel gratuit vous aide à choisir le service adapté et à préciser la prochaine étape.',
+  heading: 'Demander un appel gratuit',
+  noCommitment: 'L’appel est sans engagement.',
+  emailTitle: 'Vous préférez nous écrire ?',
+  availabilityTitle: 'Zones desservies',
+  availability: 'À distance au Canada, en Europe et en Afrique. Sur place au Canada, selon le lieu et le projet.',
+} : {
+  eyebrow: 'Contact',
+  intro: 'In a free 15-minute call, we’ll discuss your space, budget and priorities. You’ll find out which service fits your project and where to start.',
+  heading: 'Request a free call',
+  noCommitment: 'The call comes with no commitment.',
+  emailTitle: 'Prefer to email us?',
+  availabilityTitle: 'Where we work',
+  availability: 'Remote services in Canada, Europe and Africa. On-site services in Canada, depending on your location and project.',
+};
+---
+
+<BaseLayout {locale} title={pages.contact.title} description={copy.intro} activePath={ctas.primaryHref} ogImage={heroImage}>
+  <main class="nj-page nj-page--photo nj-contact">
+    <PageHero
+      title={contactPage.headline}
+      eyebrow={copy.eyebrow}
+      description={copy.intro}
+      image={heroImage}
+      imagePosition="center 64%"
+    />
+    <div class="nj-shell nj-section contact-grid">
+      <section class="contact-form-section" aria-labelledby="contact-form-title">
+        <h2 id="contact-form-title">{copy.heading}</h2>
+        <p class="contact-form-note">{copy.noCommitment}</p>
+        <ContactRequestForm {locale} />
+      </section>
+      <aside class="contact-aside" aria-labelledby="contact-other-title">
+        <h2 id="contact-other-title">{copy.emailTitle}</h2>
+        <a class="nj-link" href={'mailto:' + brand.email}>{brand.email}</a>
+        {phone && <a class="nj-link" href={phoneHref}>{phone}</a>}
+        <h3>{copy.availabilityTitle}</h3>
+        <p class="nj-copy">{copy.availability}</p>
+      </aside>
+    </div>
+  </main>
+  <PageEnd {locale} showCta={false} />
+</BaseLayout>
+
+<style>
+  .nj-contact :global(.nj-hero--photo) {
+    --contact-hero-spacing: clamp(2rem, 4vw, 3.75rem);
+    min-height: 0;
+    padding-block: calc(var(--header-h) + var(--contact-hero-spacing)) var(--contact-hero-spacing);
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(2rem, 5vw, 5rem);
+    padding-block: clamp(2.2rem, 5vw, 4.5rem);
+  }
+
+  .contact-form-section {
+    min-width: 0;
+  }
+
+  .contact-form-section h2 {
+    margin: 0;
+    font-size: clamp(1.55rem, 3vw, 2.35rem);
+    line-height: 1.2;
+  }
+
+  .contact-form-note {
+    margin: .55rem 0 clamp(1.35rem, 3vw, 2.05rem);
+    font-size: 1rem;
+  }
+
+  .contact-aside {
+    border-inline-start: 1px solid var(--nj-rule);
+    padding-inline-start: clamp(1.3rem, 3vw, 2.6rem);
+  }
+
+  .contact-aside h2 {
+    margin: 0;
+    font-size: clamp(1.2rem, 1.7vw, 1.5rem);
+    line-height: 1.3;
+  }
+
+  .contact-aside h3 {
+    margin: 1.55rem 0 0;
+    font-size: 1.05rem;
+  }
+
+  .contact-aside p {
+    margin-top: .35rem;
+  }
+
+  @media (max-width: 760px) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .contact-aside {
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--nj-rule);
+      padding-inline-start: 0;
+      padding-block-start: 1.6rem;
+    }
+  }
+</style>
