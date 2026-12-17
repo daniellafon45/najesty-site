@@ -10,8 +10,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const isAdminApi =
     pathname === '/api/admin' ||
     pathname.startsWith('/api/admin/');
-  const isLoginPage = pathname === '/n_admin/login';
-  const isLoginApi = pathname === '/api/admin/login';
+  const loginPath = pathname.replace(/\/+$/, '');
+  const isLoginPage = loginPath === '/n_admin/login';
+  const isLoginApi = loginPath === '/api/admin/login';
 
   if (!isAdminPage && !isAdminApi) {
     return next();

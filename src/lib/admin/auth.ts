@@ -1,5 +1,5 @@
 import type { APIContext } from 'astro';
-import { adminEmail, adminPassword, contentKv } from './env';
+import { adminClientIp, adminEmail, adminPassword, adminState } from './env';
 import { randomToken, sha256Hex, timingSafeEqualString } from './crypto';
 
 export const ADMIN_COOKIE = 'najesty_admin';
@@ -46,19 +46,12 @@ export function clearSessionCookieHeader(secure: boolean): string {
   return parts.join('; ');
 }
 
-function clientIp(request: Request): string {
-  return (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    'unknown'
-  );
-}
-
 export async function checkLoginRateLimit(
   request: Request,
 ): Promise<{ ok: boolean; remaining: number }> {
-  const kv = contentKv();
+  const kv = adminState();
   if (!kv) return { ok: false, remaining: 0 };
-  const key = `admin:ratelimit:${clientIp(request)}`;
+  const key = `admin:ratelimit:${adminClientIp(request)}`;
   const raw = await kv.get(key);
   const count = raw ? Number(raw) : 0;
   if (count >= RATE_LIMIT_MAX) return { ok: false, remaining: 0 };
@@ -66,9 +59,13 @@ export async function checkLoginRateLimit(
 }
 
 export async function bumpLoginRateLimit(request: Request): Promise<void> {
-  const kv = contentKv();
+  const kv = adminState();
   if (!kv) return;
-  const key = `admin:ratelimit:${clientIp(request)}`;
+  const key = `admin:ratelimit:${adminClientIp(request)}`;
+  if (kv.increment) {
+    await kv.increment(key, RATE_LIMIT_WINDOW);
+    return;
+  }
   const raw = await kv.get(key);
   const count = raw ? Number(raw) : 0;
   await kv.put(key, String(count + 1), { expirationTtl: RATE_LIMIT_WINDOW });
@@ -101,7 +98,7 @@ export async function createAdminSession(): Promise<{
   token: string;
   csrf: string;
 } | null> {
-  const kv = contentKv();
+  const kv = adminState();
   if (!kv) return null;
   const token = randomToken(32);
   const csrf = randomToken(24);
@@ -114,7 +111,7 @@ export async function createAdminSession(): Promise<{
 }
 
 export async function destroyAdminSession(token: string | undefined): Promise<void> {
-  const kv = contentKv();
+  const kv = adminState();
   if (!kv || !token) return;
   const tokenHash = await sha256Hex(token);
   await kv.delete(`admin:session:${tokenHash}`);
@@ -123,7 +120,7 @@ export async function destroyAdminSession(token: string | undefined): Promise<vo
 export async function readAdminSession(
   request: Request,
 ): Promise<{ token: string; csrf: string } | null> {
-  const kv = contentKv();
+  const kv = adminState();
   if (!kv) return null;
   const cookies = parseCookies(request.headers.get('cookie'));
   const token = cookies[ADMIN_COOKIE];

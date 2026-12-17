@@ -7,7 +7,7 @@ import {
 } from '../../../lib/admin/auth';
 
 export const POST: APIRoute = async ({ request }) => {
-  const secure = process.env.NODE_ENV === 'production' || new URL(request.url).protocol === 'https:';
+  const secure = import.meta.env.PROD || new URL(request.url).protocol === 'https:';
   const cookies = parseCookies(request.headers.get('cookie'));
   await destroyAdminSession(cookies[ADMIN_COOKIE]);
 

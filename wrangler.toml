@@ -1,18 +1,22 @@
-# Cloudflare Workers — config de base (Astro génère dist/server/wrangler.json au build)
+# No production hostname is bound by this configuration during migration.
 name = "najesty-site"
+main = "./src/worker.ts"
 compatibility_date = "2025-10-01"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
+preview_urls = false
 
-# Sous-domaine Stride QC
-routes = [
-  { pattern = "najesty.stride-qc.ca", custom_domain = true }
-]
-
-[[kv_namespaces]]
-binding = "SESSION"
-id = "f6852911c94846f79209682f052562bd"
+[assets]
+binding = "ASSETS"
 
 [[kv_namespaces]]
 binding = "CONTENT"
-id = "46215c32e157435d9f85d5dc37f1e353"
+id = "b5452df5b1944d7ebb414248dc894125"
+
+[[durable_objects.bindings]]
+name = "ADMIN_STATE"
+class_name = "NajestyAdminState"
+
+[[migrations]]
+tag = "najesty-admin-state-v1"
+new_sqlite_classes = ["NajestyAdminState"]

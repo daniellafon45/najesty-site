@@ -1,0 +1,11 @@
+{
+  "name": "najesty-stride-qc",
+  "pages_build_output_dir": "./edge",
+  "compatibility_date": "2026-12-17",
+  "services": [
+    {
+      "binding": "SITE",
+      "service": "najesty-site"
+    }
+  ]
+}

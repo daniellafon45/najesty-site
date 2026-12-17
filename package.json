@@ -10,10 +10,11 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "cf:build": "astro build",
-    "cf:preview": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy",
-    "deploy:dry": "npm run build && wrangler deploy --dry-run"
+    "cf:types": "wrangler types .astro/worker-configuration.d.ts",
+    "cf:build": "astro build --config astro.cloudflare.config.mjs",
+    "cf:preview": "astro preview --config astro.cloudflare.config.mjs",
+    "deploy": "npm run cf:build && wrangler deploy --config dist-cloudflare/server/wrangler.json",
+    "deploy:dry": "npm run cf:build && wrangler deploy --config dist-cloudflare/server/wrangler.json --dry-run"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.2",

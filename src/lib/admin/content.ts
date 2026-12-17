@@ -1,6 +1,7 @@
 import { getBlogPost, getBlogPosts, mergeBlogPosts } from '../../data/blog';
 import type { BlogLocale, BlogPost } from '../../data/blog/types';
 import { contentKv } from './env';
+import type { ContentStore } from '../runtime/types';
 
 export type MediaMeta = {
   id: string;
@@ -40,6 +41,17 @@ const DEFAULT_FOUNDER_SLIDES: GallerySlide[] = [
   },
 ];
 
+async function getContentValues(store: ContentStore, keys: string[]): Promise<(string | null)[]> {
+  if (!store.getManyText) return Promise.all(keys.map((key) => store.get(key)));
+  const values: (string | null)[] = [];
+  for (let i = 0; i < keys.length; i += 100) {
+    const batch = keys.slice(i, i + 100);
+    const rows = await store.getManyText(batch);
+    values.push(...batch.map((key) => rows.get(key) ?? null));
+  }
+  return values;
+}
+
 export async function listKvBlogSlugs(locale: BlogLocale): Promise<string[]> {
   const store = contentKv();
   if (!store) return [];
@@ -70,10 +82,16 @@ export async function getKvBlogPost(
 
 export async function listKvBlogPosts(locale: BlogLocale): Promise<BlogPost[]> {
   const slugs = await listKvBlogSlugs(locale);
+  const store = contentKv();
+  const rows = await getContentValues(store, slugs.map((slug) => 'blog:post:' + locale + ':' + slug));
   const posts: BlogPost[] = [];
-  for (const slug of slugs) {
-    const post = await getKvBlogPost(locale, slug);
-    if (post) posts.push(post);
+  for (const raw of rows) {
+    if (!raw) continue;
+    try {
+      posts.push(JSON.parse(raw) as BlogPost);
+    } catch {
+      // A malformed record does not break the archive.
+    }
   }
   return posts.sort(
     (a, b) => new Date(b.pubDate).getTime() - new Date(a.pubDate).getTime(),
@@ -173,8 +191,9 @@ export async function listMedia(): Promise<MediaMeta[]> {
     return [];
   }
   const items: MediaMeta[] = [];
-  for (const id of ids) {
-    const metaRaw = await store.get(`media:meta:${id}`);
+  if (!Array.isArray(ids)) return [];
+  const rows = await getContentValues(store, ids.map((id) => 'media:meta:' + id));
+  for (const metaRaw of rows) {
     if (!metaRaw) continue;
     try {
       items.push(JSON.parse(metaRaw) as MediaMeta);

@@ -1,4 +1,5 @@
 // @ts-check
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import node from '@astrojs/node';
@@ -24,6 +25,9 @@ export default defineConfig({
   },
   integrations: [react()],
   vite: {
+    resolve: {
+      alias: { '@najesty/runtime': fileURLToPath(new URL('./src/lib/runtime/node.ts', import.meta.url)) },
+    },
     build: {
       cssMinify: true,
       rollupOptions: {

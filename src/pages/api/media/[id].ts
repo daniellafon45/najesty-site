@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { getMediaBinary } from '../../../lib/admin/content';
 import { rangeResponse } from '../../../lib/rangeResponse';
 
-export const GET: APIRoute = async ({ params, request }) => {
+const serveMedia: APIRoute = async ({ params, request }) => {
   const id = String(params.id ?? '').replace(/[^a-f0-9]/gi, '');
   if (!id) {
     return new Response('Not found', { status: 404 });
@@ -19,3 +19,6 @@ export const GET: APIRoute = async ({ params, request }) => {
     'X-Content-Type-Options': 'nosniff',
   });
 };
+
+export const GET = serveMedia;
+export const HEAD = serveMedia;
