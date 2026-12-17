@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageEnd from './PageEnd.astro';
 import PageHero from './PageHero.astro';
 import FounderCarousel from './FounderCarousel';
+import LazyVideo from './LazyVideo.astro';
 import { getContent, type Locale } from '../data';
 import { getFounderGallery } from '../lib/admin/content';
 import '../styles/studio-pages.css';
@@ -79,6 +80,18 @@ const callLabel = isFrench ? 'Demander un appel gratuit de 15 min' : 'Request a 
         caption={visionPage.founder.caption.replace(' — ', ', ')}
       />
     </section>
+
+    <div class="nj-shell vision-film">
+      <LazyVideo
+        src={visionPage.video}
+        title={isFrench ? 'Présentation de Najesty' : 'Najesty studio film'}
+        poster="/images/work/01-featured-najesty.jpg"
+        className="vision-film__video"
+      />
+      <a class="nj-link vision-film__link" href={visionPage.video}>
+        {isFrench ? 'Ouvrir la vidéo' : 'Open the video'}
+      </a>
+    </div>
 
     <div class="nj-shell studio-quote">
       <figure>

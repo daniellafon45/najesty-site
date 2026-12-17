@@ -2,7 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from './PageHero.astro';
 import PageEnd from './PageEnd.astro';
-import LazyVideo from './LazyVideo.astro';
 import { getContent, type Locale } from '../data';
 
 interface Props {
@@ -11,7 +10,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const isFrench = locale === 'fr';
-const { ctas, pages: { method }, visionPage: { video: studioFilm } } = getContent(locale);
+const { ctas, pages: { method } } = getContent(locale);
 const photo = '/images/hero/collection/salle-a-manger.webp';
 const copy = isFrench ? {
   eyebrow: 'Notre méthode',
@@ -47,18 +46,6 @@ const copy = isFrench ? {
     <PageHero title={copy.headline} eyebrow={copy.eyebrow} description={copy.intro} image={photo}
       actions={[{ label: ctas.primary, href: ctas.primaryHref }]} />
 
-    <div class="nj-shell method-film">
-      <LazyVideo
-        src={studioFilm}
-        title={isFrench ? 'Présentation de Najesty' : 'Najesty studio film'}
-        poster="/images/work/01-featured-najesty.jpg"
-        className="method-film__video"
-      />
-      <a class="nj-link method-film__link" href={studioFilm}>
-        {isFrench ? 'Ouvrir la vidéo' : 'Open the video'}
-      </a>
-    </div>
-
     <section class="nj-shell nj-section" aria-labelledby="method-formats">
       <h2 class="nj-section-title" id="method-formats">{copy.formatsTitle}</h2>
       <div class="method-grid">
@@ -91,23 +78,6 @@ const copy = isFrench ? {
 </BaseLayout>
 
 <style>
-  .method-film {
-    max-width: 62rem;
-    margin-top: clamp(2rem, 5vw, 4.25rem);
-  }
-
-  .method-film :global(.method-film__video) {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    background: #000;
-    object-fit: contain;
-  }
-
-  .method-film__link {
-    margin-top: .45rem;
-  }
-
   .method-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
